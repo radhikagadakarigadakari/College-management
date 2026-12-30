@@ -1,0 +1,10 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="row mt-5"><div class="col-lg-7 panel">
+  <h1 class="display-5">Welcome, {{ session.user }}</h1>
+  <p class="lead">Student records and college statistics in one place.</p>
+  <a class="btn btn-primary me-2" href="{{ url_for('view') }}">View students</a>
+  <a class="btn btn-outline-dark" href="{{ url_for('dashboard') }}">Open dashboard</a>
+</div></div>
+{% endblock %}
+{% block cap %}true{% endblock %}

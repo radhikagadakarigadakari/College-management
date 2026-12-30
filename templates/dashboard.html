@@ -1,0 +1,43 @@
+{% extends "index.html" %}
+{% block content %}
+<h1 class="h2 mb-3">Dashboard</h1>
+<div class="panel mb-3">
+  <div class="display-4" id="total">{{ total }}</div>Total students
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-5"><div class="panel h-100"><h2 class="h5">By department</h2><canvas id="dept"></canvas></div></div>
+  <div class="col-lg-7"><div class="panel h-100"><h2 class="h5">By semester</h2><canvas id="sem"></canvas></div></div>
+</div>
+<div class="panel table-responsive">
+  <h2 class="h5">Department and semester breakdown</h2>
+  <table class="table text-center mb-0">
+    <thead><tr><th>Department</th>{% for s in SEMS %}<th>Sem {{ s }}</th>{% endfor %}<th>Total</th></tr></thead>
+    <tbody>
+    {% for d in DEPTS %}
+      <tr><th>{{ d }}</th>{% for s in SEMS %}<td>{{ grid[d][s] }}</td>{% endfor %}<td><b>{{ by_dept[loop.index0] }}</b></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('dept'), {type: 'doughnut', data: {
+  labels: {{ DEPTS|tojson }},
+  datasets: [{data: {{ by_dept|tojson }},
+    backgroundColor: ['#172a46','#0f7c80','#f2a900','#c4503d','#7b6fb0']}]}});
+new Chart(document.getElementById('sem'), {type: 'bar', data: {
+  labels: {{ SEMS|tojson }}.map(s => 'Sem ' + s),
+  datasets: [{label: 'Students', data: {{ by_sem|tojson }}, backgroundColor: '#0f7c80'}]},
+  options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}});
+
+const el = document.getElementById('total'), end = {{ total }};
+let n = 0;
+const timer = setInterval(() => {
+  n = Math.min(end, n + Math.ceil(end / 30));
+  el.textContent = n;
+  if (n >= end) clearInterval(timer);
+}, 30);
+</script>
+{% endblock %}
